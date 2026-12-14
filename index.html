@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MathBar Studio - Simulator Aljabar & SPLDV</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="h-screen w-screen flex flex-col md:flex-row bg-slate-50 text-slate-800 overflow-hidden select-none">
+
+    <!-- PANEL KONTROL ADAPTIF (Kiri di PC, Bawah di Android) -->
+    <aside id="control-panel" class="order-2 md:order-1 w-full md:w-80 bg-slate-900 text-white flex flex-col shadow-2xl z-30 flex-shrink-0 transition-all duration-300 max-h-[52vh] md:max-h-full">
+        
+        <!-- Header Panel -->
+        <div onclick="toggleMobileDrawer()" class="px-4 py-3 border-b border-slate-800 flex items-center justify-between cursor-pointer md:cursor-default bg-slate-900">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center font-extrabold text-sm shadow">
+                    xy
+                </div>
+                <div>
+                    <h1 class="font-bold text-sm tracking-wide text-white">MathBar SPLDV</h1>
+                    <p class="text-[10px] text-slate-400">Simulator Aljabar & Persamaan</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="event.stopPropagation(); clearWorkspace()" class="text-xs bg-slate-800 hover:bg-rose-600/90 text-slate-300 hover:text-white px-2.5 py-1.5 rounded-lg border border-slate-700 transition">
+                    <i class="fa-solid fa-rotate-right"></i> Reset
+                </button>
+                <button class="md:hidden text-slate-400 px-1.5 py-1">
+                    <i id="drawer-chevron" class="fa-solid fa-chevron-down text-xs"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Isi Panel Scrollable -->
+        <div id="panel-body" class="flex-1 overflow-y-auto p-4 space-y-4 no-scrollbar">
+            
+            <!-- Mode Persamaan / SPLDV -->
+            <div class="bg-slate-800/80 border border-slate-700/80 rounded-xl p-3 space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-amber-400 flex items-center gap-1.5">
+                        <i class="fa-solid fa-calculator"></i> Input Persamaan / SPLDV
+                    </span>
+                    <span class="text-[10px] text-slate-400">Otomatis</span>
+                </div>
+
+                <div class="space-y-2">
+                    <div>
+                        <label class="text-[10px] font-semibold text-slate-400 block mb-1">Persamaan 1 (Wajib):</label>
+                        <input type="text" id="eq1-input" value="2x + y = 10" placeholder="Contoh: 2x + y = 10 atau x + 4 = 9" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm font-mono font-bold text-amber-300 focus:outline-none focus:border-amber-400">
+                    </div>
+
+                    <div>
+                        <label class="text-[10px] font-semibold text-slate-400 block mb-1">Persamaan 2 (Opsional untuk SPLDV):</label>
+                        <input type="text" id="eq2-input" value="x + y = 7" placeholder="Contoh: x + y = 7 (kosongkan jika 1 pers.)" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm font-mono font-bold text-teal-300 focus:outline-none focus:border-teal-400">
+                    </div>
+                </div>
+
+                <button onclick="visualizeSystem()" class="w-full py-2.5 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-bold rounded-lg text-xs shadow-lg transition active:scale-95 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-layer-group"></i> Visualisasikan Bar
+                </button>
+
+                <!-- Preset Cepat -->
+                <div class="pt-1 flex flex-wrap gap-1.5">
+                    <button onclick="loadPreset('2x + y = 10', 'x + y = 7')" class="text-[10px] bg-slate-700/70 hover:bg-slate-700 text-slate-200 px-2 py-1 rounded-md border border-slate-600">SPLDV 1</button>
+                    <button onclick="loadPreset('3x + 2y = 16', 'x + 2y = 10')" class="text-[10px] bg-slate-700/70 hover:bg-slate-700 text-slate-200 px-2 py-1 rounded-md border border-slate-600">SPLDV 2</button>
+                    <button onclick="loadPreset('x + 4 = 9', '')" class="text-[10px] bg-slate-700/70 hover:bg-slate-700 text-slate-200 px-2 py-1 rounded-md border border-slate-600">PLSV: x+4=9</button>
+                    <button onclick="loadPreset('2x + 3 = 9', '')" class="text-[10px] bg-slate-700/70 hover:bg-slate-700 text-slate-200 px-2 py-1 rounded-md border border-slate-600">PLSV: 2x+3=9</button>
+                </div>
+            </div>
+
+            <!-- Tambah Bar Manual -->
+            <div class="space-y-2">
+                <div class="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+                    <i class="fa-solid fa-cubes text-indigo-400"></i> Tambah Number Bar & Variabel
+                </div>
+                <div class="grid grid-cols-5 gap-1.5">
+                    <button onclick="addManualBar(1)" class="h-8 rounded-lg bar-1 font-bold text-xs shadow hover:brightness-110">1</button>
+                    <button onclick="addManualBar(2)" class="h-8 rounded-lg bar-2 font-bold text-xs shadow hover:brightness-110">2</button>
+                    <button onclick="addManualBar(3)" class="h-8 rounded-lg bar-3 font-bold text-xs shadow hover:brightness-110">3</button>
+                    <button onclick="addManualBar(4)" class="h-8 rounded-lg bar-4 font-bold text-xs shadow hover:brightness-110">4</button>
+                    <button onclick="addManualBar(5)" class="h-8 rounded-lg bar-5 font-bold text-xs shadow hover:brightness-110">5</button>
+                    <button onclick="addManualBar(6)" class="h-8 rounded-lg bar-6 font-bold text-xs shadow hover:brightness-110">6</button>
+                    <button onclick="addManualBar(7)" class="h-8 rounded-lg bar-7 font-bold text-xs shadow hover:brightness-110">7</button>
+                    <button onclick="addManualBar(8)" class="h-8 rounded-lg bar-8 font-bold text-xs shadow hover:brightness-110">8</button>
+                    <button onclick="addManualBar(9)" class="h-8 rounded-lg bar-9 font-bold text-xs shadow hover:brightness-110">9</button>
+                    <button onclick="addManualBar(10)" class="h-8 rounded-lg bar-10 font-bold text-xs shadow hover:brightness-110">10</button>
+                </div>
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <button onclick="addManualBar('x')" class="h-8 rounded-lg bar-x font-bold text-xs shadow border border-white/20 hover:brightness-110">Variabel x</button>
+                    <button onclick="addManualBar('y')" class="h-8 rounded-lg bar-y font-bold text-xs shadow border border-white/20 hover:brightness-110">Variabel y</button>
+                </div>
+            </div>
+
+            <!-- Kontrol Tampilan -->
+            <div class="pt-2 border-t border-slate-800 grid grid-cols-2 gap-2">
+                <button onclick="toggleLabels()" class="py-2 px-2.5 bg-slate-800 hover:bg-slate-700 rounded-lg text-[11px] font-semibold flex items-center justify-between border border-slate-700">
+                    <span>Label</span>
+                    <span id="lbl-status" class="text-emerald-400 font-bold">ON</span>
+                </button>
+                <button onclick="toggleGuides()" class="py-2 px-2.5 bg-slate-800 hover:bg-slate-700 rounded-lg text-[11px] font-semibold flex items-center justify-between border border-slate-700">
+                    <span>Garis Bantu</span>
+                    <span id="guide-status" class="text-indigo-400 font-bold">ON</span>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- KANVAS GRID TAK HINGGA -->
+    <main class="order-1 md:order-2 flex-1 flex flex-col relative overflow-hidden bg-slate-50">
+        
+        <!-- Header Status & Solusi -->
+        <header class="h-14 border-b border-slate-200 bg-white/95 backdrop-blur px-3 md:px-5 flex items-center justify-between z-20 shadow-sm gap-2">
+            <!-- Kontrol Zoom -->
+            <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-lg border border-slate-200">
+                <button onclick="zoomCanvas(-0.15)" class="w-7 h-7 rounded hover:bg-white text-slate-600 text-xs flex items-center justify-center" title="Perkecil"><i class="fa-solid fa-minus"></i></button>
+                <span id="zoom-label" class="text-[11px] font-mono font-bold text-slate-700 px-1.5">100%</span>
+                <button onclick="zoomCanvas(0.15)" class="w-7 h-7 rounded hover:bg-white text-slate-600 text-xs flex items-center justify-center" title="Perbesar"><i class="fa-solid fa-plus"></i></button>
+                <button onclick="resetView()" class="w-7 h-7 rounded hover:bg-white text-indigo-600 text-xs flex items-center justify-center" title="Pusatkan Kanvas"><i class="fa-solid fa-crosshairs"></i></button>
+            </div>
+
+            <!-- Indikator Solusi & Kesejajaran -->
+            <div id="solution-badge" class="flex items-center gap-2 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full text-xs font-bold text-emerald-800 shadow-inner truncate">
+                <i class="fa-solid fa-scale-balanced text-emerald-600"></i>
+                <span id="solution-text">x = 3, y = 4</span>
+            </div>
+        </header>
+
+        <!-- Permukaan Kanvas Tak Hingga -->
+        <div id="viewport" class="flex-1 relative overflow-hidden cursor-grab active:cursor-grabbing touch-none">
+            <div id="infinite-grid" class="absolute inset-0 pointer-events-none"></div>
+            
+            <!-- World Container untuk Pan & Zoom -->
+            <div id="world-layer" class="absolute top-0 left-0 origin-top-left">
+                <div id="guide-left" class="align-guide hidden"></div>
+                <div id="guide-right" class="align-guide hidden"></div>
+            </div>
+
+            <!-- Petunjuk Geser Kanvas -->
+            <div class="absolute bottom-3 right-3 bg-white/80 backdrop-blur border border-slate-200 px-2.5 py-1 rounded-lg text-[10px] text-slate-500 pointer-events-none shadow-sm">
+                <i class="fa-solid fa-up-down-left-right mr-1 text-indigo-500"></i> Geser area kosong untuk menggerakkan grid
+            </div>
+        </div>
+
+        <!-- Floating Action Toolbar saat Bar Dipilih -->
+        <div id="bar-actions" class="hidden absolute top-16 left-1/2 -translate-x-1/2 bg-slate-900/95 text-white rounded-xl shadow-xl border border-slate-700 px-3 py-1.5 flex items-center gap-2.5 z-30 text-xs">
+            <span id="active-bar-label" class="font-extrabold text-amber-400 pr-2 border-r border-slate-700">x</span>
+            <button onclick="duplicateActiveBar()" class="hover:text-indigo-300 px-1.5 py-1" title="Duplikat"><i class="fa-solid fa-copy"></i></button>
+            <button onclick="splitActiveBar()" class="hover:text-emerald-300 px-1.5 py-1" title="Pecah"><i class="fa-solid fa-scissors"></i></button>
+            <button onclick="deleteActiveBar()" class="hover:text-rose-400 text-rose-400 px-1.5 py-1" title="Hapus"><i class="fa-solid fa-trash"></i></button>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
