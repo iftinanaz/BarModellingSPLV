@@ -1,0 +1,87 @@
+body {
+    font-family: 'Inter', sans-serif;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Warna Standar Number Bars */
+.bar-1 { background-color: #f0821e; }
+.bar-2 { background-color: #f35b2b; }
+.bar-3 { background-color: #e83441; }
+.bar-4 { background-color: #d91b70; }
+.bar-5 { background-color: #8e38ad; }
+.bar-6 { background-color: #5055d6; }
+.bar-7 { background-color: #0083f6; }
+.bar-8 { background-color: #009fb7; }
+.bar-9 { background-color: #28a745; }
+.bar-10 { background-color: #b5b800; }
+.bar-x { background-color: #3f4756; }
+.bar-y { background-color: #0d9488; }
+
+/* Grid Tak Hingga */
+#infinite-grid {
+    background-size: 40px 40px;
+    background-image:
+        linear-gradient(to right, rgba(99, 102, 241, 0.12) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(99, 102, 241, 0.12) 1px, transparent 1px),
+        radial-gradient(circle, #818cf8 1.5px, transparent 1.5px);
+}
+
+/* Tile Bar */
+.math-bar {
+    font-family: 'Fredoka', sans-serif;
+    border-radius: 8px;
+    box-shadow: 0 0 0 2px #ffffff, 0 0 0 3.5px rgba(203, 213, 225, 0.95), 0 4px 10px rgba(0, 0, 0, 0.08);
+    transition: box-shadow 0.15s ease;
+    touch-action: none;
+}
+
+.math-bar:hover, .math-bar.selected {
+    box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #f59e0b, 0 8px 18px rgba(0, 0, 0, 0.16);
+    z-index: 20 !important;
+}
+
+.math-bar.dragging {
+    opacity: 0.92;
+    z-index: 50 !important;
+}
+
+/* Handle Ubah Ukuran di Ujung Kanan Bar */
+.bar-resizer {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 14px;
+    height: 100%;
+    cursor: ew-resize;
+    background: rgba(255, 255, 255, 0.25);
+    border-top-right-radius: 8px;
+    border-bottom-right-radius: 8px;
+    opacity: 0.4;
+    transition: opacity 0.2s;
+}
+
+.math-bar:hover .bar-resizer, .math-bar.selected .bar-resizer {
+    opacity: 1;
+}
+
+/* Garis Pandu Kesejajaran */
+.align-guide {
+    position: absolute;
+    border-left: 2px dashed #6366f1;
+    pointer-events: none;
+    z-index: 5;
+}
+
+/* Label Persamaan di Kanvas */
+.eq-tag {
+    position: absolute;
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+    pointer-events: none;
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
