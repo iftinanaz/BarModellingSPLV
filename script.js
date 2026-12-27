@@ -230,23 +230,23 @@ function loadPreset(eq1, eq2) {
 }
 
 function findFreeSlot(startX, startY, units, ignoreId = null) {
-    let x = snap(startX);
+    let x = startX;
     let y = snap(startY);
     const w = units * BASE_GRID;
 
     const isColliding = (cx, cy) => bars.some(b => {
         if (b.id === ignoreId) return false;
         const bw = b.units * BASE_GRID;
-        return Math.abs(b.y - cy) < BASE_GRID / 2 && !(cx + w <= b.x || cx >= b.x + bw);
+        return Math.abs(b.y - cy) < BASE_GRID / 2 && !(cx + w <= b.x + 0.5 || cx >= b.x + bw - 0.5);
     });
 
     let guard = 0;
     while (isColliding(x, y) && guard < 40) {
-        const blocker = bars.find(b => b.id !== ignoreId && Math.abs(b.y - y) < BASE_GRID / 2 && !(x + w <= b.x || x >= b.x + b.units * BASE_GRID));
+        const blocker = bars.find(b => b.id !== ignoreId && Math.abs(b.y - y) < BASE_GRID / 2 && !(x + w <= b.x + 0.5 || x >= b.x + b.units * BASE_GRID - 0.5));
         if (blocker) {
-            x = snap(blocker.x + blocker.units * BASE_GRID);
+            x = blocker.x + blocker.units * BASE_GRID;
         } else {
-            x += BASE_GRID;
+            x += BASE_GRID / 2;
         }
         guard++;
     }
@@ -272,42 +272,41 @@ function createBar(label, units, color, x = 0, y = 0) {
 
     const resizer = document.createElement('div');
     resizer.className = 'bar-resizer';
+    resizer.title = 'Tarik untuk ubah panjang unit';
     el.appendChild(resizer);
 
     const barObj = { id, label, units, color, x: pos.x, y: pos.y, el };
     bars.push(barObj);
     worldLayer.appendChild(el);
 
+    el.addEventListener('dblclick', (e) => {
+        e.stopPropagation();
+        selectBar(barObj);
+        editActiveBarLabel();
+    });
+
     setupBarInteraction(barObj, resizer);
     return barObj;
 }
 
-function addManualBar(val) {
-    const units = typeof val === 'number' ? val : 3;
-    const color = COLORS[val] || '#f0821e';
-    const b = createBar(val, units, color, 0, 0);
-    selectBar(b);
-    updateGuides();
-}
-
 function setupBarInteraction(barObj, resizer) {
-    let mode = null;
-    let startClientX = 0, startClientY = 0;
-    let origX = 0, origY = 0, origUnits = 0;
+    let mode = null; // 'drag' atau 'resize'
+    let startX = 0, startY = 0;
+    let origX = 0, origY = 0, origUnits = 1;
 
     barObj.el.addEventListener('pointerdown', (e) => {
         e.stopPropagation();
         selectBar(barObj);
-        startClientX = e.clientX;
-        startClientY = e.clientY;
+        startX = e.clientX;
+        startY = e.clientY;
+        origX = barObj.x;
+        origY = barObj.y;
+        origUnits = barObj.units;
 
         if (e.target === resizer) {
             mode = 'resize';
-            origUnits = barObj.units;
         } else {
             mode = 'drag';
-            origX = barObj.x;
-            origY = barObj.y;
             barObj.el.classList.add('dragging');
         }
         barObj.el.setPointerCapture(e.pointerId);
@@ -315,8 +314,8 @@ function setupBarInteraction(barObj, resizer) {
 
     barObj.el.addEventListener('pointermove', (e) => {
         if (!mode) return;
-        const dx = (e.clientX - startClientX) / scale;
-        const dy = (e.clientY - startClientY) / scale;
+        const dx = (e.clientX - startX) / scale;
+        const dy = (e.clientY - startY) / scale;
 
         if (mode === 'drag') {
             barObj.x = origX + dx;
@@ -326,6 +325,11 @@ function setupBarInteraction(barObj, resizer) {
             const newUnits = Math.max(0.5, Math.round((origUnits + dx / BASE_GRID) * 2) / 2);
             barObj.units = newUnits;
             barObj.el.style.width = `${newUnits * BASE_GRID - 3}px`;
+            const unitInput = document.getElementById('active-bar-units');
+            if (unitInput && selectedBar && selectedBar.id === barObj.id) {
+                unitInput.value = newUnits;
+                activeBarLabel.innerText = `Bar: ${barObj.label}`;
+            }
         }
         updateGuides();
     });
@@ -350,11 +354,55 @@ function selectBar(barObj) {
     selectedBar = barObj;
     if (barObj) {
         barObj.el.classList.add('selected');
-        activeBarLabel.innerText = `Bar: ${barObj.label} (${barObj.units}u)`;
+        activeBarLabel.innerText = `Bar: ${barObj.label}`;
+        const unitInput = document.getElementById('active-bar-units');
+        if (unitInput) unitInput.value = barObj.units;
         barActions.classList.remove('hidden');
     } else {
         barActions.classList.add('hidden');
     }
+}
+
+function setActiveBarUnits(val) {
+    if (!selectedBar) return;
+    const newUnits = parseFloat(val);
+    if (isNaN(newUnits) || newUnits < 0.5) return;
+    selectedBar.units = newUnits;
+    selectedBar.el.style.width = `${newUnits * BASE_GRID - 3}px`;
+    snapRowTight(selectedBar.y);
+    updateGuides();
+}
+
+function changeActiveBarUnits(delta) {
+    if (!selectedBar) return;
+    const newUnits = Math.max(0.5, Math.round((selectedBar.units + delta) * 2) / 2);
+    selectedBar.units = newUnits;
+    selectedBar.el.style.width = `${newUnits * BASE_GRID - 3}px`;
+    const unitInput = document.getElementById('active-bar-units');
+    if (unitInput) unitInput.value = newUnits;
+    snapRowTight(selectedBar.y);
+    updateGuides();
+}
+
+function snapRowTight(rowY) {
+    const rowBars = bars
+        .filter(b => Math.abs(b.y - rowY) < BASE_GRID / 2)
+        .sort((a, b) => a.x - b.x);
+    if (rowBars.length < 2) return;
+    let currX = rowBars[0].x;
+    rowBars.forEach(b => {
+        b.x = currX;
+        b.el.style.transform = `translate(${b.x}px, ${b.y}px)`;
+        currX += b.units * BASE_GRID;
+    });
+}
+
+function addManualBar(val) {
+    const units = typeof val === 'number' ? val : 3;
+    const color = COLORS[val] || '#f0821e';
+    const b = createBar(val, units, color, 0, 0);
+    selectBar(b);
+    updateGuides();
 }
 
 function duplicateActiveBar() {
@@ -383,6 +431,17 @@ function deleteActiveBar() {
     updateGuides();
 }
 
+function editActiveBarLabel() {
+    if (!selectedBar) return;
+    const newLabel = prompt('Ubah label bar:', selectedBar.label);
+    if (newLabel !== null && newLabel.trim() !== '') {
+        selectedBar.label = newLabel.trim();
+        const span = selectedBar.el.querySelector('.bar-lbl');
+        if (span) span.innerText = showLabels ? selectedBar.label : '';
+        activeBarLabel.innerText = `Bar: ${selectedBar.label}`;
+    }
+}
+
 function updateGuides() {
     if (!showGuides || bars.length < 2) {
         guideLeft.classList.add('hidden');
@@ -409,7 +468,8 @@ function toggleLabels() {
     showLabels = !showLabels;
     document.getElementById('lbl-status').innerText = showLabels ? 'ON' : 'OFF';
     bars.forEach(b => {
-        b.el.querySelector('.bar-lbl').innerText = showLabels ? b.label : '';
+        const span = b.el.querySelector('.bar-lbl');
+        if (span) span.innerText = showLabels ? b.label : '';
     });
 }
 

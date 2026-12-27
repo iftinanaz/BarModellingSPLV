@@ -44,7 +44,7 @@
                     <span class="text-xs font-bold text-amber-400 flex items-center gap-1.5">
                         <i class="fa-solid fa-calculator"></i> Input Persamaan / SPLDV
                     </span>
-                    <span class="text-[10px] text-slate-400">Otomatis</span>
+                    <span class="text-[10px] text-emerald-400 font-semibold">Otomatis</span>
                 </div>
 
                 <div class="space-y-2">
@@ -146,8 +146,14 @@
         </div>
 
         <!-- Floating Action Toolbar saat Bar Dipilih -->
-        <div id="bar-actions" class="hidden absolute top-16 left-1/2 -translate-x-1/2 bg-slate-900/95 text-white rounded-xl shadow-xl border border-slate-700 px-3 py-1.5 flex items-center gap-2.5 z-30 text-xs">
-            <span id="active-bar-label" class="font-extrabold text-amber-400 pr-2 border-r border-slate-700">x</span>
+        <div id="bar-actions" class="hidden absolute top-16 left-1/2 -translate-x-1/2 bg-slate-900/95 text-white rounded-xl shadow-xl border border-slate-700 px-3 py-1.5 flex items-center gap-2 z-30 text-xs">
+            <span id="active-bar-label" class="font-extrabold text-amber-400 pr-2 border-r border-slate-700">Bar: x</span>
+            <div class="flex items-center gap-1 pr-2 border-r border-slate-700">
+                <button onclick="changeActiveBarUnits(-0.5)" class="w-5 h-5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center font-bold" title="Kurangi 0.5u">-</button>
+                <input type="number" id="active-bar-units" min="0.5" max="50" step="0.5" value="1" onchange="setActiveBarUnits(this.value)" oninput="setActiveBarUnits(this.value)" class="w-12 bg-slate-950 border border-slate-600 rounded px-1 py-0.5 text-center font-mono font-bold text-amber-300 focus:outline-none focus:border-amber-400">
+                <span class="text-slate-400 font-semibold">u</span>
+                <button onclick="changeActiveBarUnits(0.5)" class="w-5 h-5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center font-bold" title="Tambah 0.5u">+</button>
+            </div>
             <button onclick="duplicateActiveBar()" class="hover:text-indigo-300 px-1.5 py-1" title="Duplikat"><i class="fa-solid fa-copy"></i></button>
             <button onclick="splitActiveBar()" class="hover:text-emerald-300 px-1.5 py-1" title="Pecah"><i class="fa-solid fa-scissors"></i></button>
             <button onclick="deleteActiveBar()" class="hover:text-rose-400 text-rose-400 px-1.5 py-1" title="Hapus"><i class="fa-solid fa-trash"></i></button>
